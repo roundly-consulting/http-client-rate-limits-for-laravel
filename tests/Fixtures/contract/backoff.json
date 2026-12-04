@@ -1,0 +1,269 @@
+{
+    "now": "Wed, 24 Jun 2026 12:00:00 GMT",
+    "now_ms": 1782302400000,
+    "max_seconds": 86400,
+    "retry_after": [
+        {
+            "header": null,
+            "seconds": null
+        },
+        {
+            "header": "",
+            "seconds": null
+        },
+        {
+            "header": "30",
+            "seconds": 30
+        },
+        {
+            "header": "0",
+            "seconds": 0
+        },
+        {
+            "header": "86400",
+            "seconds": 86400
+        },
+        {
+            "header": "86401",
+            "seconds": 86400
+        },
+        {
+            "header": "99999999999999999999",
+            "seconds": 86400
+        },
+        {
+            "header": "not-a-date",
+            "seconds": null
+        },
+        {
+            "header": "30, 40",
+            "seconds": null
+        },
+        {
+            "header": "Wed, 24 Jun 2026 12:00:45 GMT",
+            "seconds": 45
+        },
+        {
+            "header": "Wed, 24 Jun 2026 11:59:00 GMT",
+            "seconds": 0
+        },
+        {
+            "header": "Wed, 24 Jun 2026 12:00:00 GMT",
+            "seconds": 0
+        },
+        {
+            "header": "Fri, 31 Dec 9999 23:59:59 GMT",
+            "seconds": 86400
+        },
+        {
+            "header": "Wednesday, 24-Jun-26 12:00:45 GMT",
+            "seconds": 45
+        },
+        {
+            "header": "Wed Jun 24 12:00:45 2026",
+            "seconds": 45
+        }
+    ],
+    "adaptive": [
+        {
+            "headers": {
+                "Retry-After": "30"
+            },
+            "penalty_ms": 30000
+        },
+        {
+            "headers": {
+                "Retry-After": "0",
+                "X-RateLimit-Remaining": "0",
+                "X-RateLimit-Reset": "30"
+            },
+            "penalty_ms": null
+        },
+        {
+            "headers": {
+                "Retry-After": "junk",
+                "X-RateLimit-Remaining": "0",
+                "X-RateLimit-Reset": "30"
+            },
+            "penalty_ms": 30000
+        },
+        {
+            "headers": {
+                "Retry-After": "99999999999999999999"
+            },
+            "penalty_ms": 86400000
+        },
+        {
+            "headers": {
+                "Retry-After": "Wed, 24 Jun 2026 12:01:00 GMT"
+            },
+            "penalty_ms": 60000
+        },
+        {
+            "headers": {
+                "X-RateLimit-Remaining": "0",
+                "X-RateLimit-Reset": "30"
+            },
+            "penalty_ms": 30000
+        },
+        {
+            "headers": {
+                "X-RateLimit-Remaining": "5",
+                "X-RateLimit-Reset": "30"
+            },
+            "penalty_ms": null
+        },
+        {
+            "headers": {
+                "X-RateLimit-Remaining": "0"
+            },
+            "penalty_ms": null
+        },
+        {
+            "headers": {
+                "X-RateLimit-Reset": "30"
+            },
+            "penalty_ms": null
+        },
+        {
+            "headers": {
+                "X-RateLimit-Remaining": "abc",
+                "X-RateLimit-Reset": "12"
+            },
+            "penalty_ms": 12000
+        },
+        {
+            "headers": {
+                "X-RateLimit-Remaining": "0.5",
+                "X-RateLimit-Reset": "12"
+            },
+            "penalty_ms": 12000
+        },
+        {
+            "headers": {
+                "X-RateLimit-Remaining": " 1",
+                "X-RateLimit-Reset": "12"
+            },
+            "penalty_ms": null
+        },
+        {
+            "headers": {
+                "X-RateLimit-Remaining": "-1",
+                "X-RateLimit-Reset": "12"
+            },
+            "penalty_ms": 12000
+        },
+        {
+            "headers": {
+                "X-RateLimit-Remaining": "1e3",
+                "X-RateLimit-Reset": "12"
+            },
+            "penalty_ms": null
+        },
+        {
+            "headers": {
+                "X-RateLimit-Remaining": "0e5",
+                "X-RateLimit-Reset": "12"
+            },
+            "penalty_ms": 12000
+        },
+        {
+            "headers": {
+                "X-RateLimit-Remaining": "5abc",
+                "X-RateLimit-Reset": "12"
+            },
+            "penalty_ms": null
+        },
+        {
+            "headers": {
+                "X-RateLimit-Remaining": "0x1A",
+                "X-RateLimit-Reset": "12"
+            },
+            "penalty_ms": 12000
+        },
+        {
+            "headers": {
+                "X-RateLimit-Remaining": "0",
+                "X-RateLimit-Reset": "-5"
+            },
+            "penalty_ms": null
+        },
+        {
+            "headers": {
+                "X-RateLimit-Remaining": "0",
+                "X-RateLimit-Reset": "soon"
+            },
+            "penalty_ms": null
+        },
+        {
+            "headers": {
+                "X-RateLimit-Remaining": "0",
+                "X-RateLimit-Reset": "1.0"
+            },
+            "penalty_ms": 1000
+        },
+        {
+            "headers": {
+                "X-RateLimit-Remaining": "0",
+                "X-RateLimit-Reset": "1.000001"
+            },
+            "penalty_ms": 2000
+        },
+        {
+            "headers": {
+                "X-RateLimit-Remaining": "0",
+                "X-RateLimit-Reset": "0"
+            },
+            "penalty_ms": null
+        },
+        {
+            "headers": {
+                "X-RateLimit-Remaining": "0",
+                "X-RateLimit-Reset": " 12"
+            },
+            "penalty_ms": 12000
+        },
+        {
+            "headers": {
+                "X-RateLimit-Remaining": "0",
+                "X-RateLimit-Reset": "99999999999999999999"
+            },
+            "penalty_ms": 86400000
+        },
+        {
+            "headers": {
+                "X-RateLimit-Remaining": "0",
+                "X-RateLimit-Reset": "999999999"
+            },
+            "penalty_ms": 86400000
+        },
+        {
+            "headers": {
+                "X-RateLimit-Remaining": "0",
+                "X-RateLimit-Reset": "1782302445"
+            },
+            "penalty_ms": 45000
+        },
+        {
+            "headers": {
+                "X-RateLimit-Remaining": "0",
+                "X-RateLimit-Reset": "1782302400.250"
+            },
+            "penalty_ms": 1000
+        },
+        {
+            "headers": {
+                "X-RateLimit-Remaining": "0",
+                "X-RateLimit-Reset": "1782302390"
+            },
+            "penalty_ms": null
+        },
+        {
+            "headers": {
+                "X-RateLimit-Remaining": "0",
+                "X-RateLimit-Reset": "1782302400"
+            },
+            "penalty_ms": null
+        }
+    ]
+}

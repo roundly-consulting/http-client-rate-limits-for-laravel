@@ -1,0 +1,646 @@
+{
+    "scenarios": [
+        {
+            "name": "one window frees one slot at a time",
+            "limits": [
+                {
+                    "key": "api",
+                    "max": 3,
+                    "per": "second"
+                }
+            ],
+            "steps": [
+                {
+                    "op": "attempt",
+                    "at": 1000,
+                    "result": {
+                        "allowed": true,
+                        "delay_ms": 0,
+                        "window": null,
+                        "hits_in_window": 0
+                    }
+                },
+                {
+                    "op": "attempt",
+                    "at": 1100,
+                    "result": {
+                        "allowed": true,
+                        "delay_ms": 0,
+                        "window": null,
+                        "hits_in_window": 0
+                    }
+                },
+                {
+                    "op": "remaining",
+                    "at": 1150,
+                    "result": 1
+                },
+                {
+                    "op": "attempt",
+                    "at": 1200,
+                    "result": {
+                        "allowed": true,
+                        "delay_ms": 0,
+                        "window": null,
+                        "hits_in_window": 0
+                    }
+                },
+                {
+                    "op": "attempt",
+                    "at": 1300,
+                    "result": {
+                        "allowed": false,
+                        "delay_ms": 700,
+                        "window": "api:second",
+                        "hits_in_window": 3
+                    }
+                },
+                {
+                    "op": "available_in",
+                    "at": 1300,
+                    "result": 700
+                },
+                {
+                    "op": "attempt",
+                    "at": 1999,
+                    "result": {
+                        "allowed": false,
+                        "delay_ms": 1,
+                        "window": "api:second",
+                        "hits_in_window": 3
+                    }
+                },
+                {
+                    "op": "attempt",
+                    "at": 2000,
+                    "result": {
+                        "allowed": true,
+                        "delay_ms": 0,
+                        "window": null,
+                        "hits_in_window": 0
+                    }
+                },
+                {
+                    "op": "attempt",
+                    "at": 2050,
+                    "result": {
+                        "allowed": false,
+                        "delay_ms": 50,
+                        "window": "api:second",
+                        "hits_in_window": 3
+                    }
+                },
+                {
+                    "op": "remaining",
+                    "at": 2050,
+                    "result": 0
+                },
+                {
+                    "op": "hits",
+                    "owner": "api:second",
+                    "result": [
+                        1000,
+                        1100,
+                        1200,
+                        2000
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "the strictest of two windows wins",
+            "limits": [
+                {
+                    "key": "api",
+                    "max": 2,
+                    "per": "second"
+                },
+                {
+                    "key": "api",
+                    "max": 3,
+                    "per": "minute"
+                }
+            ],
+            "steps": [
+                {
+                    "op": "attempt",
+                    "at": 10000,
+                    "result": {
+                        "allowed": true,
+                        "delay_ms": 0,
+                        "window": null,
+                        "hits_in_window": 0
+                    }
+                },
+                {
+                    "op": "attempt",
+                    "at": 10500,
+                    "result": {
+                        "allowed": true,
+                        "delay_ms": 0,
+                        "window": null,
+                        "hits_in_window": 0
+                    }
+                },
+                {
+                    "op": "attempt",
+                    "at": 10600,
+                    "result": {
+                        "allowed": false,
+                        "delay_ms": 400,
+                        "window": "api:second",
+                        "hits_in_window": 2
+                    }
+                },
+                {
+                    "op": "attempt",
+                    "at": 11000,
+                    "result": {
+                        "allowed": true,
+                        "delay_ms": 0,
+                        "window": null,
+                        "hits_in_window": 0
+                    }
+                },
+                {
+                    "op": "attempt",
+                    "at": 11600,
+                    "result": {
+                        "allowed": false,
+                        "delay_ms": 58400,
+                        "window": "api:minute",
+                        "hits_in_window": 3
+                    }
+                },
+                {
+                    "op": "attempt",
+                    "at": 69999,
+                    "result": {
+                        "allowed": false,
+                        "delay_ms": 1,
+                        "window": "api:minute",
+                        "hits_in_window": 3
+                    }
+                },
+                {
+                    "op": "attempt",
+                    "at": 70000,
+                    "result": {
+                        "allowed": true,
+                        "delay_ms": 0,
+                        "window": null,
+                        "hits_in_window": 0
+                    }
+                },
+                {
+                    "op": "hits",
+                    "owner": "api:second",
+                    "result": [
+                        10000,
+                        10500,
+                        11000,
+                        70000
+                    ]
+                },
+                {
+                    "op": "hits",
+                    "owner": "api:minute",
+                    "result": [
+                        10000,
+                        10500,
+                        11000,
+                        70000
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "two limits on one key and window count each request once",
+            "limits": [
+                {
+                    "key": "shared",
+                    "max": 5,
+                    "per": "second"
+                },
+                {
+                    "key": "shared",
+                    "max": 2,
+                    "per": "second"
+                }
+            ],
+            "steps": [
+                {
+                    "op": "attempt",
+                    "at": 5000,
+                    "result": {
+                        "allowed": true,
+                        "delay_ms": 0,
+                        "window": null,
+                        "hits_in_window": 0
+                    }
+                },
+                {
+                    "op": "attempt",
+                    "at": 5001,
+                    "result": {
+                        "allowed": true,
+                        "delay_ms": 0,
+                        "window": null,
+                        "hits_in_window": 0
+                    }
+                },
+                {
+                    "op": "attempt",
+                    "at": 5002,
+                    "result": {
+                        "allowed": false,
+                        "delay_ms": 998,
+                        "window": "shared:second",
+                        "hits_in_window": 2
+                    }
+                },
+                {
+                    "op": "hits",
+                    "owner": "shared:second",
+                    "result": [
+                        5000,
+                        5001
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "windows on different keys",
+            "limits": [
+                {
+                    "key": "tenant-a",
+                    "max": 1,
+                    "per": "second"
+                },
+                {
+                    "key": "global",
+                    "max": 2,
+                    "per": "second"
+                }
+            ],
+            "steps": [
+                {
+                    "op": "attempt",
+                    "at": 1000,
+                    "result": {
+                        "allowed": true,
+                        "delay_ms": 0,
+                        "window": null,
+                        "hits_in_window": 0
+                    }
+                },
+                {
+                    "op": "attempt",
+                    "at": 1400,
+                    "result": {
+                        "allowed": false,
+                        "delay_ms": 600,
+                        "window": "tenant-a:second",
+                        "hits_in_window": 1
+                    }
+                },
+                {
+                    "op": "hits",
+                    "owner": "tenant-a:second",
+                    "result": [
+                        1000
+                    ]
+                },
+                {
+                    "op": "hits",
+                    "owner": "global:second",
+                    "result": [
+                        1000
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "a trimming window keeps only its live hits and spares the longer one",
+            "limits": [
+                {
+                    "key": "trim",
+                    "max": 2,
+                    "per": "second",
+                    "trim": true
+                },
+                {
+                    "key": "trim",
+                    "max": 10,
+                    "per": "minute"
+                }
+            ],
+            "steps": [
+                {
+                    "op": "attempt",
+                    "at": 1000,
+                    "result": {
+                        "allowed": true,
+                        "delay_ms": 0,
+                        "window": null,
+                        "hits_in_window": 0
+                    }
+                },
+                {
+                    "op": "attempt",
+                    "at": 1500,
+                    "result": {
+                        "allowed": true,
+                        "delay_ms": 0,
+                        "window": null,
+                        "hits_in_window": 0
+                    }
+                },
+                {
+                    "op": "attempt",
+                    "at": 2600,
+                    "result": {
+                        "allowed": true,
+                        "delay_ms": 0,
+                        "window": null,
+                        "hits_in_window": 0
+                    }
+                },
+                {
+                    "op": "attempt",
+                    "at": 3700,
+                    "result": {
+                        "allowed": true,
+                        "delay_ms": 0,
+                        "window": null,
+                        "hits_in_window": 0
+                    }
+                },
+                {
+                    "op": "hits",
+                    "owner": "trim:second",
+                    "result": [
+                        3700
+                    ]
+                },
+                {
+                    "op": "hits",
+                    "owner": "trim:minute",
+                    "result": [
+                        1000,
+                        1500,
+                        2600,
+                        3700
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "an over-full window waits until it is back within budget",
+            "limits": [
+                {
+                    "key": "full",
+                    "max": 2,
+                    "per": "second"
+                }
+            ],
+            "steps": [
+                {
+                    "op": "hit",
+                    "owner": "full:second",
+                    "at": 1000,
+                    "result": null
+                },
+                {
+                    "op": "hit",
+                    "owner": "full:second",
+                    "at": 1100,
+                    "result": null
+                },
+                {
+                    "op": "hit",
+                    "owner": "full:second",
+                    "at": 1200,
+                    "result": null
+                },
+                {
+                    "op": "hit",
+                    "owner": "full:second",
+                    "at": 1300,
+                    "result": null
+                },
+                {
+                    "op": "attempt",
+                    "at": 1400,
+                    "result": {
+                        "allowed": false,
+                        "delay_ms": 800,
+                        "window": "full:second",
+                        "hits_in_window": 4
+                    }
+                },
+                {
+                    "op": "available_in",
+                    "at": 1400,
+                    "result": 800
+                },
+                {
+                    "op": "remaining",
+                    "at": 1400,
+                    "result": 0
+                },
+                {
+                    "op": "attempt",
+                    "at": 2300,
+                    "result": {
+                        "allowed": true,
+                        "delay_ms": 0,
+                        "window": null,
+                        "hits_in_window": 0
+                    }
+                }
+            ]
+        },
+        {
+            "name": "a server penalty holds every window and survives a reset",
+            "limits": [
+                {
+                    "key": "pen",
+                    "max": 5,
+                    "per": "second"
+                },
+                {
+                    "key": "other",
+                    "max": 5,
+                    "per": "second"
+                }
+            ],
+            "steps": [
+                {
+                    "op": "attempt",
+                    "at": 1000,
+                    "result": {
+                        "allowed": true,
+                        "delay_ms": 0,
+                        "window": null,
+                        "hits_in_window": 0
+                    }
+                },
+                {
+                    "op": "penalize",
+                    "key": "pen",
+                    "until": 9000,
+                    "result": null
+                },
+                {
+                    "op": "penalize",
+                    "key": "pen",
+                    "until": 4000,
+                    "result": null
+                },
+                {
+                    "op": "penalized_until",
+                    "key": "pen",
+                    "result": 9000
+                },
+                {
+                    "op": "attempt",
+                    "at": 1500,
+                    "result": {
+                        "allowed": false,
+                        "delay_ms": 7500,
+                        "window": "pen:second",
+                        "hits_in_window": 1
+                    }
+                },
+                {
+                    "op": "remaining",
+                    "at": 1500,
+                    "result": 0
+                },
+                {
+                    "op": "available_in",
+                    "at": 1500,
+                    "result": 7500
+                },
+                {
+                    "op": "reset",
+                    "result": null
+                },
+                {
+                    "op": "hits",
+                    "owner": "pen:second",
+                    "result": []
+                },
+                {
+                    "op": "attempt",
+                    "at": 8999,
+                    "result": {
+                        "allowed": false,
+                        "delay_ms": 1,
+                        "window": "pen:second",
+                        "hits_in_window": 0
+                    }
+                },
+                {
+                    "op": "attempt",
+                    "at": 9000,
+                    "result": {
+                        "allowed": true,
+                        "delay_ms": 0,
+                        "window": null,
+                        "hits_in_window": 0
+                    }
+                }
+            ]
+        },
+        {
+            "name": "hits and clears are inclusive and exclusive as the store contract says",
+            "limits": [
+                {
+                    "key": "edge",
+                    "max": 3,
+                    "per": "hour"
+                }
+            ],
+            "steps": [
+                {
+                    "op": "attempt",
+                    "at": 100,
+                    "result": {
+                        "allowed": true,
+                        "delay_ms": 0,
+                        "window": null,
+                        "hits_in_window": 0
+                    }
+                },
+                {
+                    "op": "attempt",
+                    "at": 200,
+                    "result": {
+                        "allowed": true,
+                        "delay_ms": 0,
+                        "window": null,
+                        "hits_in_window": 0
+                    }
+                },
+                {
+                    "op": "attempt",
+                    "at": 300,
+                    "result": {
+                        "allowed": true,
+                        "delay_ms": 0,
+                        "window": null,
+                        "hits_in_window": 0
+                    }
+                },
+                {
+                    "op": "clear",
+                    "owner": "edge:hour",
+                    "at": 200,
+                    "result": null
+                },
+                {
+                    "op": "hits",
+                    "owner": "edge:hour",
+                    "result": [
+                        300
+                    ]
+                },
+                {
+                    "op": "hits_since",
+                    "owner": "edge:hour",
+                    "at": 300,
+                    "result": [
+                        300
+                    ]
+                },
+                {
+                    "op": "attempt",
+                    "at": 3600299,
+                    "result": {
+                        "allowed": true,
+                        "delay_ms": 0,
+                        "window": null,
+                        "hits_in_window": 0
+                    }
+                },
+                {
+                    "op": "attempt",
+                    "at": 3600300,
+                    "result": {
+                        "allowed": true,
+                        "delay_ms": 0,
+                        "window": null,
+                        "hits_in_window": 0
+                    }
+                },
+                {
+                    "op": "remaining",
+                    "at": 3600300,
+                    "result": 1
+                }
+            ]
+        }
+    ]
+}

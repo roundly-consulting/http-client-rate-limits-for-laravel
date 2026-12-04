@@ -1,0 +1,8 @@
+{
+    "invalid_limit": "A rate limit must allow at least 1 attempt per window, got [0].",
+    "invalid_limit_negative": "A rate limit must allow at least 1 attempt per window, got [-3].",
+    "invalid_timespan": "Timespan [week] is not supported. Use one of: second, minute, hour, day.",
+    "unknown_profile": "No limiter profile named [github] is defined in [http-client-rate-limits.limiters].",
+    "rate_limit_exceeded": "Rate limit for [api] would defer for 1200ms, exceeding the max wait of 500ms.",
+    "job_released": "Released job for [api] back onto the queue with a 3s delay."
+}

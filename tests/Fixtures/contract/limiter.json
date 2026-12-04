@@ -1,0 +1,415 @@
+{
+    "scenarios": [
+        {
+            "name": "defers the third request of two per second",
+            "start": 1000,
+            "limits": [
+                {
+                    "key": "api",
+                    "max": 2,
+                    "per": "second"
+                }
+            ],
+            "steps": [
+                {
+                    "op": "handle",
+                    "result": "sent",
+                    "error": null,
+                    "events": [
+                        {
+                            "event": "request_allowed",
+                            "key": "api",
+                            "hits_in_window": 1,
+                            "timespan": "second"
+                        }
+                    ],
+                    "clock": 1000
+                },
+                {
+                    "op": "handle",
+                    "result": "sent",
+                    "error": null,
+                    "events": [
+                        {
+                            "event": "request_allowed",
+                            "key": "api",
+                            "hits_in_window": 2,
+                            "timespan": "second"
+                        }
+                    ],
+                    "clock": 1000
+                },
+                {
+                    "op": "handle",
+                    "result": "sent",
+                    "error": null,
+                    "events": [
+                        {
+                            "event": "request_deferred",
+                            "key": "api",
+                            "delay_ms": 1000,
+                            "hits_in_window": 2,
+                            "timespan": "second"
+                        },
+                        {
+                            "event": "request_allowed",
+                            "key": "api",
+                            "hits_in_window": 1,
+                            "timespan": "second"
+                        }
+                    ],
+                    "clock": 2000
+                },
+                {
+                    "op": "handle",
+                    "result": "sent",
+                    "error": null,
+                    "events": [
+                        {
+                            "event": "request_allowed",
+                            "key": "api",
+                            "hits_in_window": 2,
+                            "timespan": "second"
+                        }
+                    ],
+                    "clock": 2000
+                }
+            ]
+        },
+        {
+            "name": "a compound window is the bottleneck under the primary max wait",
+            "start": 50000,
+            "limits": [
+                {
+                    "key": "api",
+                    "max": 10,
+                    "per": "second",
+                    "max_wait": 500
+                },
+                {
+                    "key": "api",
+                    "max": 2,
+                    "per": "minute"
+                }
+            ],
+            "steps": [
+                {
+                    "op": "handle",
+                    "result": "sent",
+                    "error": null,
+                    "events": [
+                        {
+                            "event": "request_allowed",
+                            "key": "api",
+                            "hits_in_window": 1,
+                            "timespan": "second"
+                        }
+                    ],
+                    "clock": 50000
+                },
+                {
+                    "op": "handle",
+                    "result": "sent",
+                    "error": null,
+                    "events": [
+                        {
+                            "event": "request_allowed",
+                            "key": "api",
+                            "hits_in_window": 2,
+                            "timespan": "second"
+                        }
+                    ],
+                    "clock": 50000
+                },
+                {
+                    "op": "handle",
+                    "result": null,
+                    "error": {
+                        "message": "Rate limit for [api] would defer for 60000ms, exceeding the max wait of 500ms.",
+                        "key": "api",
+                        "delay_ms": 60000,
+                        "max_wait_ms": 500
+                    },
+                    "events": [],
+                    "clock": 50000
+                },
+                {
+                    "op": "remaining",
+                    "result": 8,
+                    "error": null,
+                    "events": [],
+                    "clock": 50000
+                }
+            ]
+        },
+        {
+            "name": "the tightest max wait of any window caps the whole wait",
+            "start": 0,
+            "limits": [
+                {
+                    "key": "slow",
+                    "max": 1,
+                    "per": "second",
+                    "max_wait": 5000
+                },
+                {
+                    "key": "slow",
+                    "max": 100,
+                    "per": "minute",
+                    "max_wait": 999
+                }
+            ],
+            "steps": [
+                {
+                    "op": "handle",
+                    "result": "sent",
+                    "error": null,
+                    "events": [
+                        {
+                            "event": "request_allowed",
+                            "key": "slow",
+                            "hits_in_window": 1,
+                            "timespan": "second"
+                        }
+                    ],
+                    "clock": 0
+                },
+                {
+                    "op": "handle",
+                    "result": null,
+                    "error": {
+                        "message": "Rate limit for [slow] would defer for 1000ms, exceeding the max wait of 999ms.",
+                        "key": "slow",
+                        "delay_ms": 1000,
+                        "max_wait_ms": 999
+                    },
+                    "events": [],
+                    "clock": 0
+                }
+            ]
+        },
+        {
+            "name": "jitter lengthens the wait",
+            "start": 7000,
+            "jitter": 20,
+            "limits": [
+                {
+                    "key": "jit",
+                    "max": 1,
+                    "per": "second",
+                    "jitter": 50
+                }
+            ],
+            "steps": [
+                {
+                    "op": "handle",
+                    "result": "sent",
+                    "error": null,
+                    "events": [
+                        {
+                            "event": "request_allowed",
+                            "key": "jit",
+                            "hits_in_window": 1,
+                            "timespan": "second"
+                        }
+                    ],
+                    "clock": 7000
+                },
+                {
+                    "op": "handle",
+                    "result": "sent",
+                    "error": null,
+                    "events": [
+                        {
+                            "event": "request_deferred",
+                            "key": "jit",
+                            "delay_ms": 1020,
+                            "hits_in_window": 1,
+                            "timespan": "second"
+                        },
+                        {
+                            "event": "request_allowed",
+                            "key": "jit",
+                            "hits_in_window": 1,
+                            "timespan": "second"
+                        }
+                    ],
+                    "clock": 8020
+                }
+            ]
+        },
+        {
+            "name": "jitter never shortens the wait",
+            "start": 7000,
+            "jitter": -30,
+            "limits": [
+                {
+                    "key": "jit",
+                    "max": 1,
+                    "per": "second",
+                    "jitter": 50
+                }
+            ],
+            "steps": [
+                {
+                    "op": "handle",
+                    "result": "sent",
+                    "error": null,
+                    "events": [
+                        {
+                            "event": "request_allowed",
+                            "key": "jit",
+                            "hits_in_window": 1,
+                            "timespan": "second"
+                        }
+                    ],
+                    "clock": 7000
+                },
+                {
+                    "op": "handle",
+                    "result": "sent",
+                    "error": null,
+                    "events": [
+                        {
+                            "event": "request_deferred",
+                            "key": "jit",
+                            "delay_ms": 1000,
+                            "hits_in_window": 1,
+                            "timespan": "second"
+                        },
+                        {
+                            "event": "request_allowed",
+                            "key": "jit",
+                            "hits_in_window": 1,
+                            "timespan": "second"
+                        }
+                    ],
+                    "clock": 8000
+                }
+            ]
+        },
+        {
+            "name": "a server penalty alone forces a wait on an empty window",
+            "start": 1000,
+            "limits": [
+                {
+                    "key": "pen",
+                    "max": 5,
+                    "per": "minute"
+                }
+            ],
+            "steps": [
+                {
+                    "op": "penalize",
+                    "key": "pen",
+                    "until": 4500,
+                    "result": null,
+                    "error": null,
+                    "events": [],
+                    "clock": 1000
+                },
+                {
+                    "op": "handle",
+                    "result": "sent",
+                    "error": null,
+                    "events": [
+                        {
+                            "event": "request_deferred",
+                            "key": "pen",
+                            "delay_ms": 3500,
+                            "hits_in_window": 0,
+                            "timespan": "minute"
+                        },
+                        {
+                            "event": "request_allowed",
+                            "key": "pen",
+                            "hits_in_window": 1,
+                            "timespan": "minute"
+                        }
+                    ],
+                    "clock": 4500
+                },
+                {
+                    "op": "remaining",
+                    "result": 4,
+                    "error": null,
+                    "events": [],
+                    "clock": 4500
+                }
+            ]
+        },
+        {
+            "name": "a reset frees the window at once",
+            "start": 1000,
+            "limits": [
+                {
+                    "key": "res",
+                    "max": 1,
+                    "per": "hour"
+                },
+                {
+                    "key": "res",
+                    "max": 1,
+                    "per": "day"
+                }
+            ],
+            "steps": [
+                {
+                    "op": "handle",
+                    "result": "sent",
+                    "error": null,
+                    "events": [
+                        {
+                            "event": "request_allowed",
+                            "key": "res",
+                            "hits_in_window": 1,
+                            "timespan": "hour"
+                        }
+                    ],
+                    "clock": 1000
+                },
+                {
+                    "op": "reset",
+                    "result": null,
+                    "error": null,
+                    "events": [
+                        {
+                            "event": "rate_limit_reset",
+                            "key": "res"
+                        }
+                    ],
+                    "clock": 1000
+                },
+                {
+                    "op": "handle",
+                    "result": "sent",
+                    "error": null,
+                    "events": [
+                        {
+                            "event": "request_allowed",
+                            "key": "res",
+                            "hits_in_window": 1,
+                            "timespan": "hour"
+                        }
+                    ],
+                    "clock": 1000
+                },
+                {
+                    "op": "advance",
+                    "ms": 10,
+                    "result": null,
+                    "error": null,
+                    "events": [],
+                    "clock": 1010
+                },
+                {
+                    "op": "available_in",
+                    "result": 3599990,
+                    "error": null,
+                    "events": [],
+                    "clock": 1010
+                }
+            ]
+        }
+    ]
+}

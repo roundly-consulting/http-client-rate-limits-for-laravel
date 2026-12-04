@@ -1,0 +1,83 @@
+{
+    "attempt_script": "local now = tonumber(ARGV[1])\nlocal sets = tonumber(ARGV[5])\nlocal limits = tonumber(ARGV[6])\nlocal delay, strictest, held = 0, 0, 0\n\nfor i = 1, limits do\n    local base = 6 + (i - 1) * 6\n    local set = KEYS[tonumber(ARGV[base + 1])]\n    local max = tonumber(ARGV[base + 2])\n    local since = ARGV[base + 3]\n    local length = tonumber(ARGV[base + 4])\n    local count = redis.call('ZCOUNT', set, since, '+inf')\n    local wait = 0\n\n    if count >= max then\n        local entry = redis.call('ZRANGEBYSCORE', set, since, '+inf', 'WITHSCORES', 'LIMIT', count - max, 1)\n        wait = tonumber(entry[2]) + length - now\n    end\n\n    local penalty = tonumber(redis.call('GET', KEYS[tonumber(ARGV[base + 5])]) or '')\n\n    if penalty and penalty - now > wait then\n        wait = penalty - now\n    end\n\n    if wait > delay then\n        delay, strictest, held = wait, i, count\n    end\nend\n\nif delay > 0 then\n    return {0, delay, strictest, held}\nend\n\nfor s = 1, sets do\n    redis.call('ZADD', KEYS[s], ARGV[1], ARGV[2])\n    redis.call('ZREMRANGEBYSCORE', KEYS[s], '-inf', ARGV[3])\n    redis.call('EXPIRE', KEYS[s], ARGV[4])\nend\n\nfor i = 1, limits do\n    local base = 6 + (i - 1) * 6\n\n    if ARGV[base + 6] ~= '' then\n        redis.call('ZREMRANGEBYSCORE', KEYS[tonumber(ARGV[base + 1])], '-inf', ARGV[base + 6])\n    end\nend\n\nreturn {1, 0, 0, 0}",
+    "penalize_script": "local current = tonumber(redis.call('GET', KEYS[1]) or '')\n\nif current == nil or tonumber(ARGV[1]) > current then\n    redis.call('SET', KEYS[1], ARGV[1])\nend\n\nredis.call('EXPIRE', KEYS[1], ARGV[2])\n\nreturn 1",
+    "attempt": {
+        "keys": [
+            "http-client-rate-limits:{acct-1}:minute",
+            "http-client-rate-limits:{acct-1}:second",
+            "http-client-rate-limits:{global}:hour",
+            "http-client-rate-limits:{acct-1}:penalty",
+            "http-client-rate-limits:{global}:penalty"
+        ],
+        "arguments": [
+            "1790000000123",
+            "1790000000123:{12 random letters and digits}",
+            "1789910000123",
+            "90000",
+            "3",
+            "3",
+            "2",
+            "5",
+            "1789999999124",
+            "1000",
+            "4",
+            "1789999999123",
+            "1",
+            "100",
+            "1789999940124",
+            "60000",
+            "4",
+            "",
+            "3",
+            "1000",
+            "1789996400124",
+            "3600000",
+            "5",
+            ""
+        ]
+    },
+    "penalize": {
+        "keys": [
+            "http-client-rate-limits:{acct-1}:penalty"
+        ],
+        "arguments": [
+            "1790000030000",
+            "90000"
+        ]
+    },
+    "keys": [
+        {
+            "owner": "acct-1:second",
+            "key": "http-client-rate-limits:{acct-1}:second"
+        },
+        {
+            "owner": "acct-1:minute",
+            "key": "http-client-rate-limits:{acct-1}:minute"
+        },
+        {
+            "owner": "global:hour",
+            "key": "http-client-rate-limits:{global}:hour"
+        },
+        {
+            "owner": "plain",
+            "key": "http-client-rate-limits:{plain}"
+        },
+        {
+            "owner": ":second",
+            "key": "http-client-rate-limits:{:second}"
+        },
+        {
+            "owner": "a:b:day",
+            "key": "http-client-rate-limits:{a:b}:day"
+        },
+        {
+            "owner": "{tag}:hour",
+            "key": "http-client-rate-limits:{{tag}}:hour"
+        },
+        {
+            "owner": "x:weekly",
+            "key": "http-client-rate-limits:{x:weekly}"
+        }
+    ],
+    "penalty_key": "http-client-rate-limits:{acct-1}:penalty"
+}

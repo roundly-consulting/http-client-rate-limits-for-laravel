@@ -6,6 +6,12 @@ All notable changes to `http-client-rate-limits-for-laravel` are documented in t
 
 ## Unreleased
 
+### Fixed
+
+- `DatabaseStore::penalizeUntil()` no longer loses a penalty when a concurrent sweep deletes the
+  owner row between its statements: a new row is created holding the penalty, and a swept row is
+  re-created.
+
 ## 2.0.0 - 2026-11-07
 
 ### Changed

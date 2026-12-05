@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use RoundlyConsulting\Crypto\Hash\Digest;
 use RoundlyConsulting\Crypto\Hash\HashAlgorithm;
 use RoundlyConsulting\HttpClientRateLimits\Limit;
@@ -145,4 +146,24 @@ it('never lets a short key pose as the stored form of a long one', function () {
     $store->penalizeUntil('sha256:'.new Digest(HashAlgorithm::Sha256)->hex($long), 20_000);
 
     expect($store->penalizedUntil($long))->toBe(9_000);
+});
+
+it('never loses a penalty to a sweep between its statements', function () {
+    $store = new DatabaseStore;
+    // An idle row a sweep may delete: untouched for ages, no penalty.
+    RateLimitOwner::query()->create(['owner' => 'stale', 'touched_at' => 1]);
+
+    $swept = false;
+    DB::connection()->beforeExecuting(function (string $query) use (&$swept): void {
+        if (! $swept && str_starts_with(strtolower($query), 'update') && str_contains($query, 'penalized_until')) {
+            $swept = true;
+            // Another request's sweep deletes the row before the penalty's UPDATE runs.
+            RateLimitOwner::withTrashed()->where('owner', 'stale')->forceDelete();
+        }
+    });
+
+    $store->penalizeUntil('stale', 9_000);
+
+    expect($swept)->toBeTrue()
+        ->and($store->penalizedUntil('stale'))->toBe(9_000);
 });

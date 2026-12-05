@@ -39,6 +39,9 @@ final class DatabaseStore implements Store
     /** One day (the largest supported window) plus a generous margin, in milliseconds. */
     protected const RETENTION_MS = (86_400 + 3_600) * 1_000;
 
+    /** How often a penalty write re-creates an owner row a concurrent sweep deleted. */
+    protected const PENALTY_ATTEMPTS = 3;
+
     /** Retries when the engine picks this transaction as a deadlock victim. */
     protected const TRANSACTION_ATTEMPTS = 3;
 
@@ -147,17 +150,45 @@ final class DatabaseStore implements Store
             ->forceDelete();
     }
 
+    /**
+     * Records the penalty so a concurrent sweep can't drop it: a new row is created holding it
+     * (a penalised row is never swept), and an existing row gets one conditional UPDATE, which
+     * keeps the later penalty without a read-modify-write race. When a sweep deletes the row
+     * between the two statements, the UPDATE matches nothing and the insert runs again.
+     */
     public function penalizeUntil(string $owner, int $timestamp): void
     {
-        $this->ensureOwner($owner, touchedAt: 0);
+        $column = $this->column($owner);
+        $model = $this->ownerRows()->getModel();
 
-        // One conditional UPDATE keeps the later penalty without a read-modify-write race.
-        $this->ownerRows()
-            ->where('owner', $this->column($owner))
-            ->where(static function (Builder $query) use ($timestamp): void {
-                $query->whereNull('penalized_until')->orWhere('penalized_until', '<', $timestamp);
-            })
-            ->update(['penalized_until' => $timestamp]);
+        for ($attempt = 0; $attempt < self::PENALTY_ATTEMPTS; $attempt++) {
+            $now = $model->fromDateTime($model->freshTimestamp());
+
+            $inserted = $this->ownerRows()->insertOrIgnore([
+                'owner' => $column,
+                'penalized_until' => $timestamp,
+                'touched_at' => 0,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+
+            if ($inserted > 0) {
+                return;
+            }
+
+            $updated = $this->ownerRows()
+                ->where('owner', $column)
+                ->where(static function (Builder $query) use ($timestamp): void {
+                    $query->whereNull('penalized_until')->orWhere('penalized_until', '<', $timestamp);
+                })
+                ->update(['penalized_until' => $timestamp]);
+
+            if ($updated > 0 || $this->ownerRows()->where('owner', $column)->where('penalized_until', '>=', $timestamp)->exists()) {
+                return;
+            }
+        }
+
+        // Swept again and again: only a penalty already in the past can be, so nothing is lost.
     }
 
     public function penalizedUntil(string $owner): ?int

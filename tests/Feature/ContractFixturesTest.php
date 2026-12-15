@@ -23,6 +23,7 @@ use RoundlyConsulting\HttpClientRateLimits\Store\CacheStore;
 use RoundlyConsulting\HttpClientRateLimits\Store\DatabaseStore;
 use RoundlyConsulting\HttpClientRateLimits\Store\InMemoryStore;
 use RoundlyConsulting\HttpClientRateLimits\Store\RedisStore;
+use RoundlyConsulting\HttpClientRateLimits\Support\Windows;
 use RoundlyConsulting\HttpClientRateLimits\Tests\FixedRandomizer;
 use RoundlyConsulting\HttpClientRateLimits\Tests\TestDeferrer;
 
@@ -628,6 +629,10 @@ it('matches the keys contract fixture', function (): void {
     }
 
     $cache = new CacheStore(prefix: 'http-client-rate-limits');
+    $sortLimits = array_map(
+        static fn (string $key): Limit => new Limit(key: $key, maxAttempts: 1, timespan: 'second'),
+        ['9', 'api', '10', 'API', 'é'],
+    );
 
     rateLimitsContract('keys.json', rateLimitsContractJson([
         'database_owner_columns' => $owners,
@@ -637,6 +642,12 @@ it('matches the keys contract fixture', function (): void {
             'lock' => $cache->key('github:minute').':lock',
         ],
         'retention_ms' => (86_400 + 3_600) * 1_000,
+        // Lock order: byte order, numeric-looking keys included, so PHP and Rust lock alike.
+        'sorted' => [
+            'keys' => ['9', 'api', '10', 'API', 'é'],
+            'owner_keys' => Windows::ownerKeys($sortLimits),
+            'store_keys' => Windows::storeKeys($sortLimits),
+        ],
     ]));
 });
 

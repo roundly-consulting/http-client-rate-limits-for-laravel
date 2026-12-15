@@ -11,6 +11,7 @@ All notable changes to `http-client-rate-limits-for-laravel` are documented in t
 - `DatabaseStore::penalizeUntil()` no longer loses a penalty when a concurrent sweep deletes the
   owner row between its statements: a new row is created holding the penalty, and a swept row is
   re-created.
+- Limit keys are sorted as strings (byte order), so numeric-looking keys such as `9` and `10` are locked in the same order as the Rust twin.
 - `CacheStore`: each window lock is now held for the lock seconds once per key plus once for the work, so an earlier lock can't lapse while a later one is awaited.
 - `DatabaseStore`: a failing sweep after a committed attempt or hit is reported instead of thrown, so a slot already taken is never refused.
 - An adaptive limit no longer replaces a sent request's response (or its HTTP error) with the store's error when the server's backoff can't be recorded; the failure is reported instead.

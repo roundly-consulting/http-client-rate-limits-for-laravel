@@ -34,5 +34,28 @@
         "penalty_key": "http-client-rate-limits:github:penalty",
         "lock": "http-client-rate-limits:github:minute:lock"
     },
-    "retention_ms": 90000000
+    "retention_ms": 90000000,
+    "sorted": {
+        "keys": [
+            "9",
+            "api",
+            "10",
+            "API",
+            "é"
+        ],
+        "owner_keys": [
+            "10",
+            "9",
+            "API",
+            "api",
+            "é"
+        ],
+        "store_keys": [
+            "10:second",
+            "9:second",
+            "API:second",
+            "api:second",
+            "é:second"
+        ]
+    }
 }

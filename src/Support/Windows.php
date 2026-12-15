@@ -99,7 +99,7 @@ final class Windows
             $limits,
         )));
 
-        sort($keys);
+        sort($keys, SORT_STRING);
 
         return $keys;
     }
@@ -117,7 +117,7 @@ final class Windows
             $limits,
         )));
 
-        sort($keys);
+        sort($keys, SORT_STRING);
 
         return $keys;
     }

@@ -12,6 +12,7 @@ use RoundlyConsulting\HttpClientRateLimits\DataTransferObjects\AttemptResult;
 use RoundlyConsulting\HttpClientRateLimits\Models\RateLimitHit;
 use RoundlyConsulting\HttpClientRateLimits\Models\RateLimitOwner;
 use RoundlyConsulting\HttpClientRateLimits\Support\Windows;
+use Throwable;
 
 /**
  * Shares rate-limit state through two database tables, for apps that run only a
@@ -87,7 +88,7 @@ final class DatabaseStore implements Store
         if ($result->allowed) {
             // Outside the transaction: the sweep touches other keys' rows and must never
             // wait on a lock while holding ours.
-            $this->sweep($timestamp);
+            $this->sweepQuietly($timestamp);
         }
 
         return $result;
@@ -100,7 +101,7 @@ final class DatabaseStore implements Store
             'hit_at' => $timestamp,
         ]);
 
-        $this->sweep($timestamp);
+        $this->sweepQuietly($timestamp);
     }
 
     /**
@@ -259,6 +260,19 @@ final class DatabaseStore implements Store
         }
 
         return self::HASHED_OWNER_PREFIX.new Digest(HashAlgorithm::Sha256)->hex($owner);
+    }
+
+    /**
+     * Sweep, reporting a failure instead of throwing it: the hit is already committed, so the
+     * slot is taken and the caller must be told it was allowed.
+     */
+    protected function sweepQuietly(int $timestamp): void
+    {
+        try {
+            $this->sweep($timestamp);
+        } catch (Throwable $exception) {
+            report($exception);
+        }
     }
 
     /**

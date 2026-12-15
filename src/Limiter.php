@@ -19,6 +19,7 @@ use RoundlyConsulting\HttpClientRateLimits\Jitter\RandomRandomizer;
 use RoundlyConsulting\HttpClientRateLimits\Store\Store;
 use RoundlyConsulting\HttpClientRateLimits\Support\Windows;
 use RoundlyConsulting\PackageToolkit\Support\Config;
+use Throwable;
 
 final class Limiter
 {
@@ -408,8 +409,16 @@ final class Limiter
             $result = new Response($result);
         }
 
-        if ($result instanceof Response) {
+        if (! $result instanceof Response) {
+            return;
+        }
+
+        // The request was already sent: a store that can't record the backoff must not replace
+        // its response or HTTP error, or the caller retries a request the server took.
+        try {
             $this->adaptFrom($result, $this->deferrer->timestamp());
+        } catch (Throwable $exception) {
+            report($exception);
         }
     }
 

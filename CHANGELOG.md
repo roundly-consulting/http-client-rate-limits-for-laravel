@@ -11,6 +11,7 @@ All notable changes to `http-client-rate-limits-for-laravel` are documented in t
 - `DatabaseStore::penalizeUntil()` no longer loses a penalty when a concurrent sweep deletes the
   owner row between its statements: a new row is created holding the penalty, and a swept row is
   re-created.
+- An adaptive limit no longer replaces a sent request's response (or its HTTP error) with the store's error when the server's backoff can't be recorded; the failure is reported instead.
 
 ## 2.0.0 - 2026-11-07
 

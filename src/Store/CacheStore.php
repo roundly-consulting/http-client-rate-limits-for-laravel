@@ -26,8 +26,9 @@ final class CacheStore implements Store
     protected const RETENTION_SECONDS = 86_400 + 3_600;
 
     /**
-     * @param  int  $lockSeconds  how long a window lock is held at most, and how long a
-     *                            writer waits for it before throwing LockTimeoutException
+     * @param  int  $lockSeconds  how long a writer waits for each window lock before throwing
+     *                            LockTimeoutException; a lock is held at most this long for
+     *                            every key in the set, plus once more for the work
      */
     public function __construct(
         protected ?string $store = null,
@@ -176,7 +177,7 @@ final class CacheStore implements Store
      * @param  Closure(): TReturn  $callback
      * @return TReturn
      */
-    protected function withLocks(array $keys, Closure $callback): mixed
+    protected function withLocks(array $keys, Closure $callback, ?int $ttl = null): mixed
     {
         $store = $this->cache()->getStore();
 
@@ -184,12 +185,22 @@ final class CacheStore implements Store
             return $callback();
         }
 
+        $ttl ??= $this->lockTtl(count($keys));
         $key = array_shift($keys);
 
-        return $store->lock($key.':lock', $this->lockSeconds)->block(
+        return $store->lock($key.':lock', $ttl)->block(
             $this->lockSeconds,
-            fn () => $this->withLocks($keys, $callback),
+            fn () => $this->withLocks($keys, $callback, $ttl),
         );
+    }
+
+    /**
+     * How long each lock of a set of `$keys` locks is held at most: past every later key's wait
+     * (up to the lock seconds each) and the callback, so no lock lapses while it is still needed.
+     */
+    protected function lockTtl(int $keys): int
+    {
+        return $this->lockSeconds * ($keys + 1);
     }
 
     protected function cache(): Repository

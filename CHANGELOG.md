@@ -6,6 +6,8 @@ All notable changes to `http-client-rate-limits-for-laravel` are documented in t
 
 ## Unreleased
 
+## 2.0.1 - 2026-12-16
+
 ### Fixed
 
 - `DatabaseStore::penalizeUntil()` no longer loses a penalty when a concurrent sweep deletes the
